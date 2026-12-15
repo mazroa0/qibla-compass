@@ -29,7 +29,6 @@ h1{margin:0;font-size:15px;font-weight:400;color:var(--gray)}
 .dir b{display:block;color:var(--ink);font-size:17px;font-weight:600}
 .stage{position:relative;width:100%;aspect-ratio:1;margin-top:8px}
 .stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#rose{transition:transform .12s linear;transform-origin:50% 50%}
 .status{min-height:52px;text-align:center;font-size:17px;font-weight:600;transition:color .2s}
 .status small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 .aligned .status{color:var(--ok)}
@@ -45,7 +44,6 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--clay);outline-
 select{flex:1;background:var(--card);border:0;padding:0 12px}
 .note{font-size:13px;color:var(--muted);text-align:center;margin:0}
 .hidden{display:none!important}
-@media(prefers-reduced-motion:reduce){#rose{transition:none}}
 </style>
 </head>
 <body>
@@ -107,7 +105,16 @@ const $ = id => document.getElementById(id);
 const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
 const fmt = new Intl.NumberFormat("ar-SA", { maximumFractionDigits: 0 });
 
-let pos = null, bearing = null, heading = null, shown = 0, watching = false;
+let pos = null, bearing = null, heading = null, shown = 0, target = 0, raf = 0, watching = false;
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Rotate the rose with the SVG transform attribute: it turns about (0,0), the centre of the viewBox,
+// so the dial stays in place. Ease towards the target the short way round 0°/360°.
+function spin() {
+  const diff = ((target - shown) % 360 + 540) % 360 - 180;
+  shown += calm || Math.abs(diff) < 0.2 ? diff : diff * 0.25;
+  $("rose").setAttribute("transform", `rotate(${shown.toFixed(2)})`);
+  raf = Math.abs(diff) < 0.2 ? 0 : requestAnimationFrame(spin);
+}
 
 // ticks every 10°, longer every 30°
 $("ticks").innerHTML = Array.from({ length: 36 }, (_, i) => {
@@ -141,10 +148,8 @@ function draw() {
     if (bearing != null && !watching) setStatus("البوصلة متوقفة", "الشمال في الأعلى. اضغط ابدأ لتدور مع الجوال");
     return;
   }
-  // shortest way round, so the rose never spins the long way past 0°
-  let diff = ((-heading - shown) % 360 + 540) % 360 - 180;
-  shown += diff;
-  $("rose").style.transform = `rotate(${shown}deg)`;
+  target = -heading;
+  if (!raf) raf = requestAnimationFrame(spin);
   $("head").textContent = fmt.format((heading + 360) % 360) + "°";
   if (bearing == null) return setStatus("جارٍ تحديد موقعك…", "");
   const off = ((bearing - heading) % 360 + 540) % 360 - 180, ok = Math.abs(off) <= 4;

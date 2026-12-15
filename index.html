@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF9F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1F1E1D" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="القبلة">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>بوصلة القبلة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#FAF9F5;--ink:#1F1E1D;--gray:#1F1E1DB3;--muted:#1F1E1D80;--track:#1F1E1D22;--clay:#B5532F;--clay2:#D97757;--card:#F0EEE6;--ok:#2F7A4A}
+@media(prefers-color-scheme:dark){:root{--bg:#1F1E1D;--ink:#F5F4EE;--gray:#F5F4EEB3;--muted:#F5F4EE80;--track:#F5F4EE26;--clay:#D97757;--clay2:#E8957A;--card:#2A2927;--ok:#6CC08B}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+  padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);display:flex;flex-direction:column;align-items:center;overflow-x:clip;-webkit-user-select:none;user-select:none}
+main{width:100%;max-width:460px;flex:1;display:flex;flex-direction:column;gap:18px;padding:20px 0 24px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+h1{margin:0;font-size:15px;font-weight:400;color:var(--gray)}
+.deg{font-size:52px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.dir{font-size:15px;color:var(--gray);text-align:left}
+.dir b{display:block;color:var(--ink);font-size:17px;font-weight:600}
+.stage{position:relative;width:100%;aspect-ratio:1;margin-top:8px}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#rose{transition:transform .12s linear;transform-origin:50% 50%}
+.status{min-height:52px;text-align:center;font-size:17px;font-weight:600;transition:color .2s}
+.status small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.aligned .status{color:var(--ok)}
+.aligned #needle{stroke:var(--ok)} .aligned #tipDot{fill:var(--ok)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--track);padding-top:14px}
+.facts div{font-size:13px;color:var(--gray)}
+.facts b{display:block;font-size:15px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button,select{font:inherit;font-size:16px;color:var(--ink);border-radius:12px;min-height:44px}
+button{border:0;background:var(--ink);color:var(--bg);font-weight:600;padding:0 20px;width:100%;cursor:pointer}
+button.quiet{background:transparent;color:var(--ink);border:1px solid var(--track);width:auto}
+button:focus-visible,select:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center}
+select{flex:1;background:var(--card);border:0;padding:0 12px}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:0}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){#rose{transition:none}}
+</style>
+</head>
+<body>
+<main id="app">
+  <header>
+    <div>
+      <h1>اتجاه القبلة من الشمال</h1>
+      <div class="deg" id="deg">—</div>
+    </div>
+    <div class="dir"><b id="dirWord">—</b><span id="dist">—</span></div>
+  </header>
+
+  <div class="stage" aria-label="بوصلة القبلة">
+    <svg viewBox="-150 -150 300 300" aria-hidden="true">
+      <!-- fixed mark: where the top of the phone points -->
+      <path d="M0 -146 L-7 -133 L7 -133 Z" fill="var(--ink)"/>
+      <g id="rose">
+        <circle r="120" fill="none" stroke="var(--track)" stroke-width="2"/>
+        <g id="ticks"></g>
+        <text y="-92" text-anchor="middle" font-size="18" font-weight="700" fill="var(--clay)" font-family="system-ui">N</text>
+        <text x="96" y="6" text-anchor="middle" font-size="14" fill="var(--muted)" font-family="system-ui">E</text>
+        <text y="104" text-anchor="middle" font-size="14" fill="var(--muted)" font-family="system-ui">S</text>
+        <text x="-96" y="6" text-anchor="middle" font-size="14" fill="var(--muted)" font-family="system-ui">W</text>
+        <g id="qibla">
+          <line id="needle" x1="0" y1="0" x2="0" y2="-112" stroke="var(--clay)" stroke-width="6" stroke-linecap="round"/>
+          <circle id="tipDot" cy="-120" r="10" fill="var(--clay)"/>
+          <rect x="-5" y="-125" width="10" height="10" rx="1.5" fill="var(--bg)"/>
+        </g>
+        <circle r="6" fill="var(--ink)"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="status" id="status">اضغط "ابدأ" لتشغيل البوصلة<small>تحتاج إذن الموقع والحركة</small></div>
+
+  <button id="start">ابدأ</button>
+
+  <div class="facts">
+    <div>الموقع<b id="place">—</b></div>
+    <div>دقة البوصلة<b id="acc">—</b></div>
+    <div>اتجاه الجوال<b id="head">—</b></div>
+  </div>
+
+  <div class="row">
+    <select id="city" aria-label="المدينة">
+      <option value="gps">موقعي الحالي</option>
+    </select>
+  </div>
+
+  <p class="note">أبعد الجوال عن المعادن والمغناطيس. إن بدا الاتجاه غير دقيق فحرّك الجوال في الهواء على شكل الرقم 8 لمعايرة البوصلة.</p>
+</main>
+
+<script>
+{
+const KAABA = [21.4225, 39.8262];
+const CITIES = [["الرياض",24.7136,46.6753],["جدة",21.4858,39.1925],["مكة المكرمة",21.3891,39.8579],["المدينة المنورة",24.4672,39.6111],["الدمام",26.4207,50.0888],["الطائف",21.2703,40.4158],["أبها",18.2164,42.5053],["تبوك",28.3838,36.5550],["بريدة",26.3592,43.9818],["حائل",27.5114,41.7208]];
+const WORDS = ["شمال","شمال شرق","شرق","جنوب شرق","جنوب","جنوب غرب","غرب","شمال غرب"];
+const $ = id => document.getElementById(id);
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const fmt = new Intl.NumberFormat("ar-SA", { maximumFractionDigits: 0 });
+
+let pos = null, bearing = null, heading = null, shown = 0, watching = false;
+
+// ticks every 10°, longer every 30°
+$("ticks").innerHTML = Array.from({ length: 36 }, (_, i) => {
+  const a = rad(i * 10), long = i % 3 === 0, r1 = 120, r2 = long ? 108 : 113;
+  return `<line x1="${r1 * Math.sin(a)}" y1="${-r1 * Math.cos(a)}" x2="${r2 * Math.sin(a)}" y2="${-r2 * Math.cos(a)}" stroke="var(--track)" stroke-width="${long ? 2.5 : 1.5}" stroke-linecap="round"/>`;
+}).join("");
+$("city").insertAdjacentHTML("beforeend", CITIES.map((c, i) => `<option value="${i}">${c[0]}</option>`).join(""));
+
+function qibla(lat, lng) {
+  const p1 = rad(lat), p2 = rad(KAABA[0]), dl = rad(KAABA[1] - lng);
+  const b = Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl));
+  const a = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+  return { b: (deg(b) + 360) % 360, km: 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(a))) };
+}
+
+function setPlace(lat, lng, name) {
+  pos = [lat, lng];
+  const q = qibla(lat, lng);
+  bearing = q.b;
+  $("deg").textContent = fmt.format(q.b) + "°";
+  $("dirWord").textContent = WORDS[Math.round(q.b / 45) % 8];
+  $("dist").textContent = q.km < 1 ? "أنت عند الكعبة" : fmt.format(q.km) + " كم";
+  $("place").textContent = name;
+  $("qibla").setAttribute("transform", `rotate(${q.b})`);
+  try { localStorage.setItem("qibla-last", JSON.stringify([lat, lng, name])); } catch {}
+  draw();
+}
+
+function draw() {
+  if (heading == null) {
+    if (bearing != null && !watching) setStatus("البوصلة متوقفة", "الشمال في الأعلى. اضغط ابدأ لتدور مع الجوال");
+    return;
+  }
+  // shortest way round, so the rose never spins the long way past 0°
+  let diff = ((-heading - shown) % 360 + 540) % 360 - 180;
+  shown += diff;
+  $("rose").style.transform = `rotate(${shown}deg)`;
+  $("head").textContent = fmt.format((heading + 360) % 360) + "°";
+  if (bearing == null) return setStatus("جارٍ تحديد موقعك…", "");
+  const off = ((bearing - heading) % 360 + 540) % 360 - 180, ok = Math.abs(off) <= 4;
+  document.body.classList.toggle("aligned", ok);
+  if (ok) setStatus("أنت باتجاه القبلة", "");
+  else setStatus(off > 0 ? `استدر يمينًا ${fmt.format(Math.abs(off))}°` : `استدر يسارًا ${fmt.format(Math.abs(off))}°`, "حتى تصير النقطة البرتقالية في الأعلى");
+}
+function setStatus(main, sub) { $("status").innerHTML = ""; $("status").append(main); if (sub) { const s = document.createElement("small"); s.textContent = sub; $("status").append(s); } }
+
+function onOrient(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === "number") { h = e.webkitCompassHeading; const a = e.webkitCompassAccuracy; $("acc").textContent = a < 0 ? "تحتاج معايرة" : "±" + fmt.format(a) + "°"; }
+  else if (e.absolute && e.alpha != null) { h = 360 - e.alpha; $("acc").textContent = "—"; }
+  if (h == null) return;
+  // screen rotation (landscape) shifts the heading
+  const sa = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  heading = (h + sa + 360) % 360;
+  draw();
+}
+
+function useGps() {
+  if (!navigator.geolocation) return fallback("المتصفح لا يدعم الموقع");
+  $("place").textContent = "جارٍ التحديد…";
+  navigator.geolocation.getCurrentPosition(
+    p => setPlace(p.coords.latitude, p.coords.longitude, "موقعي (±" + fmt.format(p.coords.accuracy) + " م)"),
+    () => fallback("لم يُسمح بالموقع"),
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+}
+function fallback(why) {
+  let last = null; try { last = JSON.parse(localStorage.getItem("qibla-last")); } catch {}
+  if (last) setPlace(last[0], last[1], last[2]); else { $("city").value = "0"; setPlace(CITIES[0][1], CITIES[0][2], CITIES[0][0]); }
+  setStatus(why, "اختر مدينتك من القائمة");
+}
+
+async function start() {
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      const r = await DeviceOrientationEvent.requestPermission();
+      if (r !== "granted") { setStatus("لم يُسمح بالبوصلة", "من الإعدادات: Safari ← الحركة والاتجاه"); return; }
+    }
+  } catch { setStatus("تعذّر تشغيل البوصلة", "افتح الصفحة في Safari"); return; }
+  window.addEventListener("deviceorientationabsolute", onOrient);
+  window.addEventListener("deviceorientation", onOrient);
+  watching = true;
+  $("start").classList.add("hidden");
+  if ($("city").value === "gps") useGps();
+  setTimeout(() => { if (heading == null) setStatus("لا تصل قراءة البوصلة", "جرّب Safari على الجوال، فالكمبيوتر لا يحوي بوصلة"); }, 3000);
+}
+
+$("start").addEventListener("click", start);
+$("city").addEventListener("change", e => {
+  const v = e.target.value;
+  if (v === "gps") useGps(); else { const c = CITIES[+v]; setPlace(c[1], c[2], c[0]); }
+});
+
+// first paint: last place, else Riyadh, so the dial is never empty
+(() => { let last = null; try { last = JSON.parse(localStorage.getItem("qibla-last")); } catch {}
+  if (last) setPlace(last[0], last[1], last[2]); else setPlace(CITIES[0][1], CITIES[0][2], CITIES[0][0] + " (افتراضي)");
+  setStatus('اضغط "ابدأ" لتشغيل البوصلة', "تحتاج إذن الموقع والحركة"); })();
+}
+</script>
+</body>
+</html>
